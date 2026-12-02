@@ -67,10 +67,10 @@
     });
     $$('#cards .card').forEach(function (c) {
       var id = c.getAttribute('data-id'), x = t('exp.cards')[id];
-      $('img', c).alt = t('exp.alt')[id]; $('h3', c).textContent = x[0]; $('p', c).textContent = x[1]; $('.card-cta', c).textContent = t('card.cta');
+      $('img', c).alt = t('exp.alt')[id]; $('h3', c).textContent = x[0]; $('p', c).textContent = x[1]; $('.card-cta', c).textContent = t('card.more');
     });
     if (A.contact.whatsapp) $$('[data-wa]').forEach(function (a) { a.href = 'https://wa.me/' + A.contact.whatsapp + '?text=' + encodeURIComponent(t('wa.msg')); a.target = '_blank'; a.rel = 'noopener'; });
-    moreRender(); syncVideoLabels(); scrub();
+    moreRender(); packsRender(); syncVideoLabels(); scrub();
   }
 
   /* ---------- rendered blocks ---------- */
@@ -87,7 +87,7 @@
     var wrap = el('div', { 'class': 'card-w', 'data-mo-reveal': '' });
     var c = el('article', { 'class': 'card', 'data-id': id, 'data-mo-tilt': '4' });
     var im = el('img', { src: `img/x-${id}.webp`, loading: 'lazy', alt: '', 'data-pxi': '0.05' }); im.width = 1200; im.height = 900;
-    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {})); x.appendChild(el('a', { 'class': 'card-cta', href: 'reservar.html?plan=tours' }));
+    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {})); x.appendChild(el('button', { type: 'button', 'class': 'card-cta' }));
     c.appendChild(im); c.appendChild(x); wrap.appendChild(c); cards.appendChild(wrap);
   });
   if (!$('#credits').children.length) A.credits.forEach(function (c) {
@@ -96,6 +96,39 @@
     $('#credits').appendChild(li);
   });
   $$('h1 .ch').forEach(function (c, i) { c.style.setProperty('--i', i); });
+
+  /* ---------- packages: rebuilt in the current language ---------- */
+  var packs = $('#packs');
+  function packsRender() {
+    if (!packs) return;
+    packs.textContent = '';
+    t('pk.list').forEach(function (p, i) {
+      var a = el('article', { 'class': 'pack' }), ul = el('ul', {});
+      a.appendChild(el('p', { 'class': 'pack-meta' }, p[3])); a.appendChild(el('h3', {}, p[0])); a.appendChild(el('p', { 'class': 'pack-tag' }, p[1]));
+      p[2].forEach(function (s) { ul.appendChild(el('li', {}, s)); }); a.appendChild(ul);
+      a.appendChild(el('p', { 'class': 'pack-price' }, t('pk.price')));
+      a.appendChild(el('a', { 'class': 'btn', href: 'reservar.html?plan=' + A.packages[i] }, t('pk.cta')));
+      packs.appendChild(a);
+    });
+  }
+
+  /* ---------- experience details: a card opens a short sheet ---------- */
+  var xd = $('#xd'), xdFrom = null;
+  if (xd && cards) {
+    cards.addEventListener('click', function (e) {
+      var c = e.target.closest('.card'); if (!c) return;
+      var id = c.getAttribute('data-id'), x = t('exp.cards')[id], m = t('exp.more')[id], dl = $('#xdDl');
+      xdFrom = $('.card-cta', c);
+      $('#xdImg').src = $('img', c).src; $('#xdImg').alt = t('exp.alt')[id];
+      $('#xdT').textContent = x[0]; $('#xdP').textContent = x[1]; dl.textContent = '';
+      ['xd.dur', 'xd.how', 'xd.know'].forEach(function (k, i) { var r = el('div', {}); r.appendChild(el('dt', {}, t(k))); r.appendChild(el('dd', {}, m[i])); dl.appendChild(r); });
+      $('#xdGo').href = 'reservar.html?plan=x-' + id;
+      xd.showModal();
+    });
+    $('.lb-x', xd).addEventListener('click', function () { xd.close(); });
+    xd.addEventListener('click', function (e) { if (e.target === xd) xd.close(); });
+    xd.addEventListener('close', function () { if (xdFrom) xdFrom.focus(); });
+  }
 
   /* ---------- know more: topic tabs ---------- */
   var moreTabs = $('#moreTabs'), morePanel = $('#morePanel'), moreI = 0;
@@ -279,8 +312,6 @@
   }
 
   /* ---------- booking shortcuts: experience cards tick their interest; phone bar shows between hero and form ---------- */
-  var planBox = $('#reqForm input[value="req.i4"]'); /* arriving from an experience card: private tours already ticked */
-  if (planBox && /[?&]plan=tours/.test(location.search)) planBox.checked = true;
   /* on a narrow screen the map opens centred on Almare instead of on the coast */
   var mapScroll = $('.map-scroll'), homeDot = $('.m-dot');
   if (mapScroll && homeDot) { var mx = parseFloat(homeDot.getAttribute('cx')) / 1300; mapScroll.scrollLeft = Math.max(0, mx * mapScroll.scrollWidth - mapScroll.clientWidth / 2); }
@@ -348,6 +379,15 @@
 
   /* ---------- start: language, then the intro sequence hands over to the hero ---------- */
   applyLang(pickLang());
+  /* arriving from a package or an experience: the form already says which one */
+  var pm = /[?&]plan=([\w-]+)/.exec(location.search), rf = $('#reqForm');
+  if (rf && pm) {
+    var pi = A.packages.indexOf(pm[1]), xi = pm[1].slice(0, 2) === 'x-' ? t('exp.cards')[pm[1].slice(2)] : null;
+    var tick = function (v) { var b = $('input[value="' + v + '"]', rf); if (b) b.checked = true; };
+    if (pi > -1) { rf.elements.msg.value = t('pk.ask') + ': ' + t('pk.list')[pi][0]; tick('req.i2'); tick('req.i5'); }
+    else if (xi) { rf.elements.msg.value = t('xd.ask') + ': ' + xi[0]; tick('req.i4'); }
+    else if (pm[1] === 'tours') tick('req.i4');
+  }
   railProgress(); frame();
   var seen = false; try { seen = sessionStorage.getItem('almare-intro') === '1'; sessionStorage.setItem('almare-intro', '1'); } catch (e) {}
   setTimeout(function () { root.classList.add('ready'); }, reduced ? 0 : seen ? 60 : 1900);
