@@ -198,7 +198,8 @@ h1{font-size:var(--fs-hero);font-style:italic;line-height:.86;margin:0 0 0 -.05e
 /* castelo */
 .cas{display:grid;grid-template-columns:1.05fr 1fr;gap:var(--space-8);align-items:center}
 .cas-media{position:relative;padding:0 20% 16% 0}
-.cas-media img{aspect-ratio:3/4;object-fit:cover;width:100%}
+.cas-media img,.cas-media video{aspect-ratio:3/4;object-fit:cover;width:100%;display:block}
+.cas-a .vp{position:absolute;z-index:1;left:var(--space-1);bottom:var(--space-1)}
 .cas-media .cas-b{position:absolute;right:0;bottom:0;width:48%;box-shadow:var(--shadow-lift)}
 .cas-text>*+*{margin-top:var(--space-5)}
 .cas-text .kicker{margin-bottom:0}
