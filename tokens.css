@@ -28,6 +28,8 @@
   --chip-on:rgba(233,182,115,.16);
   --field-bg:rgba(246,241,231,.06);
   --vp-bg:rgba(8,20,22,.6);
+  --map-sea:#0a3a47; --map-water:#0d4654; --map-land:#12292d; --map-halo:#0b1e21;
+  --bar-shadow:0 -12px 30px -12px rgba(8,20,22,.6);
   --shade-more:linear-gradient(180deg,rgba(7,21,24,1) 0%,rgba(7,21,24,.7) 30%,rgba(7,21,24,.8) 70%,rgba(7,21,24,1) 100%);
   --shade-band:linear-gradient(180deg,rgba(8,20,22,0) 45%,rgba(8,20,22,.72) 100%);
   --text-shadow:0 2px 24px rgba(8,20,22,.55);

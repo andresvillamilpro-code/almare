@@ -66,8 +66,9 @@
     });
     $$('#cards .card').forEach(function (c) {
       var id = c.getAttribute('data-id'), x = t('exp.cards')[id];
-      $('img', c).alt = t('exp.alt')[id]; $('h3', c).textContent = x[0]; $('p', c).textContent = x[1];
+      $('img', c).alt = t('exp.alt')[id]; $('h3', c).textContent = x[0]; $('p', c).textContent = x[1]; $('.card-cta', c).textContent = t('card.cta');
     });
+    if (A.contact.whatsapp) $$('[data-wa]').forEach(function (a) { a.href = 'https://wa.me/' + A.contact.whatsapp + '?text=' + encodeURIComponent(t('wa.msg')); a.target = '_blank'; a.rel = 'noopener'; });
     moreRender(); syncVideoLabels(); scrub();
   }
 
@@ -85,7 +86,7 @@
     var wrap = el('div', { 'class': 'card-w', 'data-mo-reveal': '' });
     var c = el('article', { 'class': 'card', 'data-id': id, 'data-mo-tilt': '4' });
     var im = el('img', { src: `img/x-${id}.webp`, loading: 'lazy', alt: '', 'data-pxi': '0.05' }); im.width = 1200; im.height = 900;
-    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {}));
+    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {})); x.appendChild(el('a', { 'class': 'card-cta', href: '#request' }));
     c.appendChild(im); c.appendChild(x); wrap.appendChild(c); cards.appendChild(wrap);
   });
   if (!$('#credits').children.length) A.credits.forEach(function (c) {
@@ -254,10 +255,10 @@
   }
 
   /* ---------- photo rail: native scroller + drag, arrows, keys, progress ---------- */
-  var bar = $('.rail-bar i'), down = false, moved = 0, startX = 0, startL = 0;
+  var railBar = $('.rail-bar i'), down = false, moved = 0, startX = 0, startL = 0;
   function railProgress() {
     var max = gal.scrollWidth - gal.clientWidth;
-    bar.style.setProperty('--rp', (max > 0 ? clamp(0.08 + 0.92 * gal.scrollLeft / max, 0, 1) : 1).toFixed(3));
+    railBar.style.setProperty('--rp', (max > 0 ? clamp(0.08 + 0.92 * gal.scrollLeft / max, 0, 1) : 1).toFixed(3));
   }
   function railStep(dir) { gal.scrollBy({ left: dir * Math.min(gal.clientWidth * 0.8, 900), behavior: reduced ? 'auto' : 'smooth' }); }
   gal.addEventListener('scroll', railProgress, { passive: true });
@@ -271,6 +272,22 @@
     if (moved > 6) { gal.classList.add('drag'); gal.scrollLeft = startL - (e.clientX - startX); }
   });
   w.addEventListener('pointerup', function () { if (!down) return; down = false; setTimeout(function () { gal.classList.remove('drag'); }, 0); });
+
+  /* ---------- booking shortcuts: experience cards tick their interest; phone bar shows between hero and form ---------- */
+  cards.addEventListener('click', function (e) {
+    if (!e.target.closest('.card-cta')) return;
+    var box = $('input[value="req.i4"]', $('#reqForm')); if (box) box.checked = true;
+  });
+  /* on a narrow screen the map opens centred on Almare instead of on the coast */
+  var mapScroll = $('.map-scroll'), homeDot = $('.m-dot');
+  if (mapScroll && homeDot) { var mx = parseFloat(homeDot.getAttribute('cx')) / 1300; mapScroll.scrollLeft = Math.max(0, mx * mapScroll.scrollWidth - mapScroll.clientWidth / 2); }
+  var bar = $('#bar'), heroSeen = true, endSeen = false;
+  function barSync() { bar.classList.toggle('show', !heroSeen && !endSeen); }
+  if ('IntersectionObserver' in w) {
+    new IntersectionObserver(function (en) { heroSeen = en[0].isIntersecting; barSync(); }, { threshold: 0.15 }).observe($('#hero'));
+    var endIO = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.__on = x.isIntersecting; }); endSeen = !!($('#request').__on || $('.ftr').__on); barSync(); }, { threshold: 0.05 });
+    endIO.observe($('#request')); endIO.observe($('.ftr'));
+  }
 
   /* ---------- lightbox ---------- */
   var lb = $('#lb'), lbImg = $('#lbImg'), li = 0, opener = null;
