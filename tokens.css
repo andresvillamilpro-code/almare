@@ -1,0 +1,77 @@
+/* Almare — design tokens (the only file with raw colour / size values). Direction: ../design-direction.md */
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+
+:root{
+  /* colour: sea at dusk, shell sand, late sun */
+  --color-ink:#0b1e21;
+  --color-ink-deep:#071518;
+  --color-ink-soft:#12292d;
+  --color-bg:#fbf8f2;
+  --color-sand:#f1e9db;
+  --color-text:#1d2b2d;
+  --color-text-muted:#5a6a6b;
+  --color-on-dark:#f6f1e7;
+  --color-on-dark-muted:#b9c7c5;
+  --color-accent:#a8642a;          /* text-safe on light (5.0:1 on --color-bg) */
+  --color-accent-bright:#e9b673;   /* on dark surfaces and photos */
+  --color-line:rgba(16,39,43,.14);
+  --color-line-dark:rgba(246,241,231,.18);
+  --color-error:#ffb4a2;
+  --shade-hero:linear-gradient(180deg,rgba(8,20,22,.72) 0,rgba(8,20,22,.5) 4.25rem,rgba(8,20,22,0) 11rem);
+  --shade-hero-card:linear-gradient(180deg,rgba(8,20,22,0) 0,rgba(8,20,22,.64) 5.5rem,rgba(8,20,22,.8) 100%);
+  --shade-card:linear-gradient(180deg,rgba(8,20,22,0) 35%,rgba(8,20,22,.86) 100%);
+  --scrim:rgba(8,20,22,.94);
+  --hdr-solid:rgba(16,39,43,.92);
+  --chip-on:rgba(233,182,115,.16);
+  --field-bg:rgba(246,241,231,.06);
+  --vp-bg:rgba(8,20,22,.6);
+  --shade-more:linear-gradient(180deg,rgba(7,21,24,1) 0%,rgba(7,21,24,.7) 30%,rgba(7,21,24,.8) 70%,rgba(7,21,24,1) 100%);
+  --shade-band:linear-gradient(180deg,rgba(8,20,22,0) 45%,rgba(8,20,22,.72) 100%);
+  --text-shadow:0 2px 24px rgba(8,20,22,.55);
+
+  /* type */
+  --font-display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs-hero:clamp(5.4rem,23vw,19rem);
+  --fs-mega:clamp(5rem,24vw,24rem);
+  --fs-statement:clamp(2rem,5.2vw,4.6rem);
+  --fs-mq:clamp(3.2rem,9vw,8rem);
+  --fs-display:clamp(2.4rem,5.4vw,4.6rem);
+  --fs-h2:clamp(2.2rem,4.6vw,4rem);
+  --fs-h3:1.45rem;
+  --fs-lead:clamp(1.06rem,1.4vw,1.2rem);
+  --fs-body:1rem;
+  --fs-small:.875rem;
+  --fs-micro:.75rem;
+  --fs-fact:clamp(3.6rem,9vw,7.5rem);
+  --track-wide:.22em;
+
+  /* space */
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.5rem; --space-6:2rem;
+  --space-7:3rem; --space-8:4.5rem; --space-sec:clamp(5.5rem,13vw,12rem);
+  --wrap:76rem; --narrow:46rem; --gutter:clamp(1.25rem,4vw,3rem);
+  --hdr-h:4.25rem;
+
+  /* shape + motion */
+  --radius:2px; --radius-pill:999px;
+  --shadow-lift:0 24px 60px -30px rgba(8,20,22,.55);
+  --dur-fast:.3s; --dur-slide:.8s; --hold:4500;
+  --ease:cubic-bezier(.25,1,.5,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-io:cubic-bezier(.76,0,.24,1);
+  --dur-rev:1.25s;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --glow:radial-gradient(60rem 40rem at 80% -10%,rgba(233,182,115,.13),rgba(233,182,115,0) 60%);
+  --stroke-gold:rgba(233,182,115,.55);
+
+  /* motion kit mapping: calm, long, little travel */
+  --mo-dur:1.1s; --mo-dur-hero:1.2s; --mo-rise:44px; --mo-scale:1; --mo-accent-rgb:233,182,115;
+}
+
+/* scoped surface tokens: the page is dark; .light sections redefine them (never per-component overrides) */
+body{--bg:var(--color-ink);--fg:var(--color-on-dark);--muted:var(--color-on-dark-muted);--line:var(--color-line-dark);--acc:var(--color-accent-bright)}
+.light{--bg:var(--color-bg);--fg:var(--color-text);--muted:var(--color-text-muted);--line:var(--color-line);--acc:var(--color-accent)}
+.deep{--bg:var(--color-ink-deep)}

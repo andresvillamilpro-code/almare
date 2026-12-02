@@ -1,0 +1,111 @@
+/* Studio motion layer — .claude/templates/motion/motion.css
+ * Load before the site's own CSS. Theme it ONLY through the --mo-* tokens below (map them to the site's tokens in the
+ * site's token file: --mo-accent-rgb: var(--color-accent-rgb) etc.).
+ * Contract: hidden/initial states exist only under .mo-js:not(.mo-rm). No JavaScript → everything visible.
+ * prefers-reduced-motion → everything visible and still. Transform and opacity only, except where noted. */
+
+/* ============ tokens (the "direction" of a site lives here) ============ */
+:root{
+  --mo-ease:cubic-bezier(.25,1,.5,1);        /* entrances: fast start, long soft landing (easeOutQuart-ish) */
+  --mo-ease-io:cubic-bezier(.65,0,.35,1);    /* loops and back-and-forth */
+  --mo-ease-word:cubic-bezier(.165,.84,.44,1);
+  --mo-ease-roll:cubic-bezier(.2,.8,.2,1);
+  --mo-dur:.48s;           /* scroll reveals */
+  --mo-dur-hero:1s;        /* first screen */
+  --mo-rise:28px;          /* how far a reveal travels */
+  --mo-scale:.91;          /* how small a reveal starts (1 = no scale) */
+  --mo-word-step:45ms;     /* split headings: delay between words */
+  --mo-accent-rgb:47,214,200;                /* glows, light, orbs */
+  --mo-surface:#0f1114;                      /* what sections that cover a curtain hero paint */
+  --mo-shade:#000;                           /* curtain shade */
+  --mo-cast:rgba(0,0,0,.6);                  /* shadow the curtain's edge casts */
+}
+
+/* ============ 1. reveal ============ */
+.mo-js:not(.mo-rm) [data-mo-reveal]{opacity:0;transform:translate3d(0,var(--mo-rise),0) scale(var(--mo-scale));
+  transition:opacity var(--mo-dur) var(--mo-ease),transform var(--mo-dur) var(--mo-ease);transition-delay:var(--mo-d,0ms)}
+.mo-js:not(.mo-rm) [data-mo-reveal="hero"]{transition-duration:var(--mo-dur-hero);transform:translate3d(0,calc(var(--mo-rise) * 1.3),0) scale(.96)}
+.mo-js:not(.mo-rm) [data-mo-reveal="left"]{transform:translate3d(-40px,0,0)}
+.mo-js:not(.mo-rm) [data-mo-reveal="right"]{transform:translate3d(40px,0,0)}
+.mo-js:not(.mo-rm) [data-mo-reveal="zoom"]{transform:scale(1.08)}
+.mo-js:not(.mo-rm) [data-mo-reveal].mo-in{opacity:1;transform:none}
+
+/* ============ 2. hero photo: oversized for parallax, slow settle ============ */
+.mo-hero-media{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;z-index:-2}
+.mo-js:not(.mo-rm) .mo-hero-media{animation:mo-settle 8s var(--mo-ease) both}
+@keyframes mo-settle{from{scale:1.07}to{scale:1}}
+
+/* ============ 3. curtain hero ============ */
+[data-mo-curtain]{position:relative;isolation:isolate}
+[data-mo-curtain].mo-curtain-on{position:sticky;top:0}
+[data-mo-curtain].mo-covered{visibility:hidden}
+.mo-curtain-shade{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:var(--mo-shade)}
+.mo-curtain-ease{position:relative;z-index:1}
+:where(.mo-over){position:relative;z-index:1;background-color:var(--mo-surface)}
+.mo-curtain-on+.mo-over{box-shadow:0 -28px 60px -30px var(--mo-cast)}
+
+/* ============ 4. split words ============ */
+.mo-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
+.mo-w>span{display:inline-block;transform:translateY(105%);transition:transform .7s var(--mo-ease-word);transition-delay:calc(var(--mo-w) * var(--mo-word-step))}
+[data-mo-split].mo-in .mo-w>span{transform:none}
+
+/* ============ 5. odometer ============ */
+[data-mo-odometer]{display:inline-flex;overflow:hidden;height:1em;line-height:1;vertical-align:bottom}
+[data-mo-odometer] i{display:block;font-style:inherit;transition:transform 1.5s var(--mo-ease-roll);transition-delay:calc(var(--mo-d) * 120ms)}
+[data-mo-odometer] i b{display:block;height:1em;font-weight:inherit}
+
+/* ============ 6. SVG draw (uses stroke-dashoffset, not transform) ============ */
+.mo-js:not(.mo-rm) [data-mo-draw] :is(path,line,polyline,circle){stroke-dasharray:var(--mo-len,600);stroke-dashoffset:var(--mo-len,600);
+  transition:stroke-dashoffset 1.6s var(--mo-ease) .25s}
+.mo-js:not(.mo-rm) [data-mo-draw].mo-in :is(path,line,polyline,circle){stroke-dashoffset:0}
+
+/* ============ 7. grow (framed picture → full width) ============ */
+[data-mo-grow]{transform:scale(var(--mo-s,1));transform-origin:50% 50%;border-radius:28px;overflow:hidden;transition:border-radius .3s}
+[data-mo-grow].mo-full,.mo-rm [data-mo-grow]{border-radius:0}
+
+/* ============ 8. tilt + glare ============ */
+:has(>[data-mo-tilt]){perspective:1400px}
+[data-mo-tilt]{transform:rotateX(var(--mo-rx,0deg)) rotateY(var(--mo-ry,0deg));transition:transform .5s var(--mo-ease-word);position:relative;overflow:hidden}
+[data-mo-tilt].mo-tilting{transition:transform .08s linear}
+[data-mo-tilt]::after{content:"";position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(var(--mo-accent-rgb),.2),rgba(var(--mo-accent-rgb),0) 62%);
+  transform:translate3d(var(--mo-gx,-600px),var(--mo-gy,-600px),0);opacity:0;transition:opacity .4s}
+[data-mo-tilt].mo-tilting::after{opacity:1}
+
+/* ============ 9. pointer light ============ */
+[data-mo-light]{position:relative;isolation:isolate;overflow:hidden;overflow:clip}
+.mo-light{position:absolute;left:0;top:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;z-index:0;pointer-events:none;
+  opacity:0;mix-blend-mode:screen;transition:opacity .5s;
+  background:radial-gradient(circle,rgba(var(--mo-accent-rgb),.26) 0%,rgba(var(--mo-accent-rgb),.12) 32%,rgba(var(--mo-accent-rgb),0) 65%)}
+.mo-lit>.mo-light{opacity:1}
+
+/* ============ 10. marquee ============ */
+[data-mo-marquee]{overflow:hidden}
+.mo-mq-track{display:flex;width:max-content}
+.mo-mq-track>*{margin-right:var(--mo-mq-gap,48px);flex:none}
+[data-mo-marquee].mo-run .mo-mq-track{animation:mo-mq var(--mo-mq-dur,40s) linear infinite}
+@keyframes mo-mq{to{transform:translateX(-50%)}}
+.mo-rm [data-mo-marquee]{overflow-x:auto}
+
+/* ============ 11. header + progress ============ */
+.mo-header{transition:background-color .3s,border-color .3s,box-shadow .3s}
+.mo-progress-bar{position:fixed;left:0;top:0;height:2px;width:100%;z-index:120;transform-origin:0 50%;transform:scaleX(var(--mo-p,0));background:rgb(var(--mo-accent-rgb))}
+
+/* ============ 12. ambient decoration (CSS only). Never widens the page. ============ */
+.mo-fx{position:absolute;inset:0;overflow:hidden;overflow:clip;pointer-events:none;z-index:-1}
+.mo-orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28;pointer-events:none;
+  width:var(--mo-orb-s,420px);height:var(--mo-orb-s,420px);background:rgb(var(--mo-accent-rgb));animation:mo-drift 18s ease-in-out infinite alternate}
+@keyframes mo-drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(40px,-30px,0) scale(1.08)}100%{transform:translate3d(-30px,24px,0) scale(.95)}}
+.mo-streaks{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:.55}
+.mo-streaks::before,.mo-streaks::after{content:"";position:absolute;width:160%;height:140px;left:-30%;top:30%;
+  background:linear-gradient(90deg,transparent,rgba(var(--mo-accent-rgb),.35),transparent);filter:blur(18px);rotate:-12deg;animation:mo-streak 14s ease-in-out infinite}
+.mo-streaks::after{top:58%;rotate:-8deg;animation-duration:19s;animation-direction:reverse;opacity:.6}
+@keyframes mo-streak{0%,100%{translate:-6% 0}50%{translate:6% -14px}}
+.mo-pulse{animation:mo-pulse 2.4s ease-out infinite;border-radius:50%}
+@keyframes mo-pulse{0%{box-shadow:0 0 0 0 rgba(var(--mo-accent-rgb),.55)}70%,100%{box-shadow:0 0 0 12px rgba(var(--mo-accent-rgb),0)}}
+
+/* ============ reduced motion: final state, still ============ */
+.mo-rm .mo-orb,.mo-rm .mo-streaks::before,.mo-rm .mo-streaks::after,.mo-rm .mo-pulse,.mo-rm .mo-hero-media{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .mo-orb,.mo-streaks::before,.mo-streaks::after,.mo-pulse,.mo-mq-track,.mo-hero-media{animation:none!important}
+}
