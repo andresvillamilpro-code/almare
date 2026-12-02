@@ -132,7 +132,7 @@
 
   /* ---------- know more: topic tabs ---------- */
   var moreTabs = $('#moreTabs'), morePanel = $('#morePanel'), moreI = 0;
-  if (moreTabs) $('#moreBg').src = `img/k-${'view'}.webp`;
+  if (moreTabs) $('#moreBg').src = `img/k-${'boulevard'}.webp`;
   function moreShow(i, focus) {
     var tabs = t('more.tabs'); moreI = (i + tabs.length) % tabs.length; var x = tabs[moreI];
     $$('button', moreTabs).forEach(function (b, k) { b.setAttribute('aria-selected', String(k === moreI)); b.tabIndex = k === moreI ? 0 : -1; if (k === moreI && focus) b.focus(); });
