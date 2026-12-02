@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reservar — Almare</title>
+<meta name="description" content="Comparte tus fechas y lo que tienes en mente. Recibirás una respuesta personal con disponibilidad y una propuesta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1e21">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-title="nav.cta" data-desc="req.body">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('almare-intro')==='1')document.documentElement.classList.add('seen')}catch(e){}</script>
+<div class="pre" aria-hidden="true"><div class="pre-in"><span class="pre-word">Almare</span><i class="pre-line"></i><span class="pre-sub">Serena del Mar · Cartagena de Indias</span></div></div>
+<div class="prog" data-mo-progress="" aria-hidden="true"></div>
+<div class="cur" aria-hidden="true"><span></span></div>
+<a class="skip" href="#main" data-i18n="skip">Ir al contenido</a>
+
+<header class="hdr mo-header" id="top">
+  <a class="brand" href="index.html" aria-label="Almare">Almare</a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="apartamento.html" data-i18n="nav.apt">El apartamento</a>
+    <a href="castelo.html" data-i18n="nav.castelo">Castelo</a>
+    <a href="serena-del-mar.html" data-i18n="nav.serena">Serena del Mar</a>
+    <a href="experiencias.html" data-i18n="nav.exp">Experiencias</a>
+  </nav>
+  <div class="hdr-end">
+    <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:nav.lang">
+      <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+    </div>
+    <a class="btn btn-sm hdr-cta" href="reservar.html" data-i18n="nav.cta">Reservar</a>
+    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menú" data-i18n-attr="aria-label:nav.menu"><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="sec soft pg-first" id="request">
+  <div class="wrap req">
+    <div>
+      <p class="kicker" data-i18n="req.kicker" data-mo-reveal="">Tu estadía</p>
+      <h1 class="pg-title" data-split="" data-i18n="req.title" aria-label="Reserva tu estadía."><span class="w" aria-hidden="true"><span>Reserva</span></span> <span class="w" aria-hidden="true"><span>tu</span></span> <span class="w" aria-hidden="true"><span>estadía.</span></span></h1>
+      <p data-i18n="req.body" data-mo-reveal="">Comparte tus fechas y lo que tienes en mente. Recibirás una respuesta personal con disponibilidad y una propuesta.</p>
+    </div>
+    <form id="reqForm" novalidate data-mo-reveal="">
+      <label class="f full"><span data-i18n="req.name">Tu nombre</span><input id="f-name" name="name" autocomplete="name" required aria-describedby="reqErr"></label>
+      <label class="f"><span data-i18n="req.in">Llegada</span><input id="f-in" name="in" type="date"></label>
+      <label class="f"><span data-i18n="req.out">Salida</span><input id="f-out" name="out" type="date" aria-describedby="reqErr"></label>
+      <label class="f"><span data-i18n="req.guests">Huéspedes</span><input id="f-guests" name="guests" type="number" min="1" max="6" inputmode="numeric"></label>
+      <fieldset class="f full"><legend data-i18n="req.int">Me interesa</legend>
+        <div class="chips">
+          <label><input type="checkbox" name="int" value="req.i1" checked><span data-i18n="req.i1">El apartamento</span></label>
+          <label><input type="checkbox" name="int" value="req.i2"><span data-i18n="req.i2">Transporte privado</span></label>
+          <label><input type="checkbox" name="int" value="req.i3"><span data-i18n="req.i3">Tours en grupo</span></label>
+          <label><input type="checkbox" name="int" value="req.i4"><span data-i18n="req.i4">Tours privados</span></label>
+          <label><input type="checkbox" name="int" value="req.i5"><span data-i18n="req.i5">Plan a la medida</span></label>
+        </div>
+      </fieldset>
+      <label class="f full"><span data-i18n="req.msg">¿Algo más que debamos saber?</span><textarea id="f-msg" name="msg" rows="3"></textarea></label>
+      <p class="err full" id="reqErr" role="alert"></p>
+      <button class="btn full" type="submit" data-i18n="req.send">Enviar solicitud de reserva</button>
+      <p class="note full" data-i18n="req.privacy">Este sitio no guarda nada. Tu solicitud se prepara en tu dispositivo y solo se envía cuando tú la envías.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="ftr deep">
+  <p class="mega" aria-hidden="true">Almare</p>
+  <div class="wrap ftr-in">
+    <p data-i18n="foot.line">Un apartamento privado en Castelo, Serena del Mar, Cartagena de Indias, Colombia.</p>
+    <nav class="ftr-nav" aria-label="Pages"><a href="apartamento.html" data-i18n="nav.apt">El apartamento</a><a href="castelo.html" data-i18n="nav.castelo">Castelo</a><a href="serena-del-mar.html" data-i18n="nav.serena">Serena del Mar</a><a href="experiencias.html" data-i18n="nav.exp">Experiencias</a><a href="reservar.html" data-i18n="nav.cta">Reservar</a></nav>
+    <p><span data-i18n="foot.contact">WhatsApp o llamada</span>: <a id="footTel" href="tel:+15147024086">+1 514 702 4086</a></p>
+    <p class="note" data-i18n="foot.indep">Almare es de propiedad privada y no está afiliado a los desarrolladores de Castelo ni de Serena del Mar.</p>
+    <details class="credits"><summary data-i18n="foot.credits">Créditos de fotografía</summary><ul id="credits"><li><a href="https://commons.wikimedia.org/wiki/File:Puerta_del_Reloj,_Cartagena_03.jpg" rel="noopener">Puerta del Reloj</a> — Bernard Gagnon, CC BY-SA 4.0 (Wikimedia Commons, cropped)</li><li><a href="https://commons.wikimedia.org/wiki/File:Castillo_San_Felipe_de_Barajas,_Cartagena_15.jpg" rel="noopener">Castillo San Felipe de Barajas</a> — Bernard Gagnon, CC BY-SA 4.0 (Wikimedia Commons, cropped)</li><li><a href="https://commons.wikimedia.org/wiki/File:Islas_del_Rosario_-_Cartagena_(6).jpg" rel="noopener">Islas del Rosario</a> — SebastianGalvis, CC BY-SA 4.0 (Wikimedia Commons, cropped)</li><li><a href="https://commons.wikimedia.org/wiki/File:Playa_Blanca,_Bar%C3%BA.jpg" rel="noopener">Playa Blanca, Barú</a> — Felipeortegag, CC BY-SA 4.0 (Wikimedia Commons, cropped)</li><li><a href="https://commons.wikimedia.org/wiki/File:Volc%C3%A1n_del_Totumo.jpg" rel="noopener">Volcán del Totumo</a> — Dasha Shishkova, CC BY-SA 4.0 (Wikimedia Commons, cropped)</li></ul><p data-i18n="foot.own">Las demás fotografías y videos: el propietario de Almare.</p></details>
+    <p><a href="#top" data-i18n="foot.top">Volver arriba</a></p>
+  </div>
+</footer>
+
+<div class="bar" id="bar"><a class="btn" data-wa="" href="reservar.html" data-i18n="cta.wa">Reservar por WhatsApp</a></div>
+
+<dialog class="done" id="done" aria-labelledby="doneT">
+  <h2 id="doneT" data-i18n="req.done.title">Tu solicitud está lista</h2>
+  <pre id="doneMsg"></pre>
+  <p class="note" id="donePending" data-i18n="req.pending">Vista previa: el canal de contacto directo se conectará antes del lanzamiento.</p>
+  <p class="done-act">
+    <a class="btn" id="doneWa" hidden data-i18n="req.wa">Enviar por WhatsApp</a>
+    <a class="btn" id="doneMail" hidden data-i18n="req.mail">Enviar por correo</a>
+    <button class="btn btn-ghost" id="doneCopy" type="button" data-i18n="req.copy">Copiar el mensaje</button>
+    <button class="btn btn-ghost" id="doneClose" type="button" data-i18n="apt.close">Cerrar</button>
+  </p>
+</dialog>
+
+<script src="content.js" defer></script>
+<script src="app.js" defer></script>
+<script src="motion.js" defer></script>
+
+
+</body></html>

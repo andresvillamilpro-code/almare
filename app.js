@@ -41,8 +41,9 @@
   function applyLang(l) {
     lang = l; root.lang = l;
     try { localStorage.setItem('almare-lang', l); } catch (e) {}
-    d.title = t('meta.title');
-    var md = $('meta[name=description]'); if (md) md.setAttribute('content', t('meta.desc'));
+    var pgT = d.body.getAttribute('data-title'), pgD = d.body.getAttribute('data-desc');
+    d.title = pgT ? t(pgT) + ' — Almare' : t('meta.title');
+    var md = $('meta[name=description]'); if (md) md.setAttribute('content', t(pgD || 'meta.desc'));
     $$('[data-i18n]').forEach(function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
     $$('[data-i18n-attr]').forEach(function (n) {
       n.getAttribute('data-i18n-attr').split(';').forEach(function (p) { var a = p.split(':'); n.setAttribute(a[0], t(a[1])); });
@@ -74,7 +75,7 @@
 
   /* ---------- rendered blocks ---------- */
   var gal = $('#gallery');
-  if (!gal.children.length) A.gallery.forEach(function (id, i) { /* skipped when the markup is already in the file */
+  if (gal && !gal.children.length) A.gallery.forEach(function (id, i) { /* skipped when the markup is already in the file */
     var b = el('button', { type: 'button', 'data-id': id, 'data-i': i, 'data-cur': 'view' });
     if (A.tall[id]) b.className = 'tall';
     var im = el('img', { src: `img/g-${id}.webp`, loading: 'lazy', alt: '', draggable: 'false' });
@@ -82,11 +83,11 @@
     b.appendChild(im); gal.appendChild(b);
   });
   var cards = $('#cards');
-  if (!cards.children.length) A.experiences.forEach(function (id) {
+  if (cards && !cards.children.length) A.experiences.forEach(function (id) {
     var wrap = el('div', { 'class': 'card-w', 'data-mo-reveal': '' });
     var c = el('article', { 'class': 'card', 'data-id': id, 'data-mo-tilt': '4' });
     var im = el('img', { src: `img/x-${id}.webp`, loading: 'lazy', alt: '', 'data-pxi': '0.05' }); im.width = 1200; im.height = 900;
-    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {})); x.appendChild(el('a', { 'class': 'card-cta', href: '#request' }));
+    var x = el('div', {}); x.appendChild(el('h3', {})); x.appendChild(el('p', {})); x.appendChild(el('a', { 'class': 'card-cta', href: 'reservar.html?plan=tours' }));
     c.appendChild(im); c.appendChild(x); wrap.appendChild(c); cards.appendChild(wrap);
   });
   if (!$('#credits').children.length) A.credits.forEach(function (c) {
@@ -98,7 +99,7 @@
 
   /* ---------- know more: topic tabs ---------- */
   var moreTabs = $('#moreTabs'), morePanel = $('#morePanel'), moreI = 0;
-  $('#moreBg').src = `img/k-${'view'}.webp`;
+  if (moreTabs) $('#moreBg').src = `img/k-${'view'}.webp`;
   function moreShow(i, focus) {
     var tabs = t('more.tabs'); moreI = (i + tabs.length) % tabs.length; var x = tabs[moreI];
     $$('button', moreTabs).forEach(function (b, k) { b.setAttribute('aria-selected', String(k === moreI)); b.tabIndex = k === moreI ? 0 : -1; if (k === moreI && focus) b.focus(); });
@@ -114,6 +115,7 @@
     morePanel.classList.remove('swap'); void morePanel.offsetWidth; morePanel.classList.add('swap');
   }
   function moreRender() {
+    if (!moreTabs) return;
     moreTabs.textContent = '';
     t('more.tabs').forEach(function (x, i) {
       var b = el('button', { type: 'button', role: 'tab', id: 'moreTab' + i, 'aria-controls': 'morePanel' }, x[0]);
@@ -122,7 +124,7 @@
     });
     moreShow(moreI, false);
   }
-  moreTabs.addEventListener('keydown', function (e) {
+  if (moreTabs) moreTabs.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); moreShow(moreI + 1, true); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); moreShow(moreI - 1, true); }
   });
@@ -209,7 +211,7 @@
     if (y > 80 && y > lastY + 4) hdr.classList.add('hide'); else if (y < lastY - 4 || y <= 80) hdr.classList.remove('hide');
     lastY = y;
     if (reduced) return;
-    if (y < vh * 1.1) {
+    if (heroCard && y < vh * 1.1) {
       var hp = clamp(y / vh, 0, 1);
       heroCard.style.setProperty('--hy', (hp * -90).toFixed(1) + 'px'); heroCard.style.setProperty('--ho', (1 - hp * 1.5).toFixed(3));
       heroMedia.style.setProperty('--hs', (1 + hp * 0.12).toFixed(4));
@@ -257,10 +259,12 @@
   /* ---------- photo rail: native scroller + drag, arrows, keys, progress ---------- */
   var railBar = $('.rail-bar i'), down = false, moved = 0, startX = 0, startL = 0;
   function railProgress() {
+    if (!gal) return;
     var max = gal.scrollWidth - gal.clientWidth;
     railBar.style.setProperty('--rp', (max > 0 ? clamp(0.08 + 0.92 * gal.scrollLeft / max, 0, 1) : 1).toFixed(3));
   }
   function railStep(dir) { gal.scrollBy({ left: dir * Math.min(gal.clientWidth * 0.8, 900), behavior: reduced ? 'auto' : 'smooth' }); }
+  if (gal) {
   gal.addEventListener('scroll', railProgress, { passive: true });
   $('.arrow.prev').addEventListener('click', function () { railStep(-1); });
   $('.arrow.next').addEventListener('click', function () { railStep(1); });
@@ -272,25 +276,27 @@
     if (moved > 6) { gal.classList.add('drag'); gal.scrollLeft = startL - (e.clientX - startX); }
   });
   w.addEventListener('pointerup', function () { if (!down) return; down = false; setTimeout(function () { gal.classList.remove('drag'); }, 0); });
+  }
 
   /* ---------- booking shortcuts: experience cards tick their interest; phone bar shows between hero and form ---------- */
-  cards.addEventListener('click', function (e) {
-    if (!e.target.closest('.card-cta')) return;
-    var box = $('input[value="req.i4"]', $('#reqForm')); if (box) box.checked = true;
-  });
+  var planBox = $('#reqForm input[value="req.i4"]'); /* arriving from an experience card: private tours already ticked */
+  if (planBox && /[?&]plan=tours/.test(location.search)) planBox.checked = true;
   /* on a narrow screen the map opens centred on Almare instead of on the coast */
   var mapScroll = $('.map-scroll'), homeDot = $('.m-dot');
   if (mapScroll && homeDot) { var mx = parseFloat(homeDot.getAttribute('cx')) / 1300; mapScroll.scrollLeft = Math.max(0, mx * mapScroll.scrollWidth - mapScroll.clientWidth / 2); }
   var bar = $('#bar'), heroSeen = true, endSeen = false;
   function barSync() { bar.classList.toggle('show', !heroSeen && !endSeen); }
   if ('IntersectionObserver' in w) {
-    new IntersectionObserver(function (en) { heroSeen = en[0].isIntersecting; barSync(); }, { threshold: 0.15 }).observe($('#hero'));
-    var endIO = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.__on = x.isIntersecting; }); endSeen = !!($('#request').__on || $('.ftr').__on); barSync(); }, { threshold: 0.05 });
-    endIO.observe($('#request')); endIO.observe($('.ftr'));
+    var reqSec = $('#request'), firstSec = $('#main').firstElementChild;
+    if (reqSec) heroSeen = true; /* the booking page is the form: no bar over it */
+    else new IntersectionObserver(function (en) { heroSeen = en[0].isIntersecting; barSync(); }, { threshold: 0.15 }).observe(firstSec);
+    var endIO = new IntersectionObserver(function (en) { endSeen = en[0].isIntersecting; barSync(); }, { threshold: 0.05 });
+    endIO.observe($('.ftr'));
   }
 
   /* ---------- lightbox ---------- */
   var lb = $('#lb'), lbImg = $('#lbImg'), li = 0, opener = null;
+  if (lb && gal) {
   function show(i) {
     li = (i + A.gallery.length) % A.gallery.length; var id = A.gallery[li];
     lbImg.src = $('img', gal.children[li]).src; lbImg.alt = t('apt.alt')[id];
@@ -305,9 +311,11 @@
   lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(li + 1); else if (e.key === 'ArrowLeft') show(li - 1); });
   lb.addEventListener('close', function () { if (opener) opener.focus(); });
+  }
 
   /* ---------- request form: composes a message on the device, sends nothing by itself ---------- */
   var form = $('#reqForm'), err = $('#reqErr'), done = $('#done'), msgBox = $('#doneMsg');
+  if (form) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = form.elements, name = f.name.value.trim(), a = f['in'].value, b = f.out.value;
@@ -336,10 +344,11 @@
   });
   $('#doneClose').addEventListener('click', function () { done.close(); });
   done.addEventListener('close', function () { $('#doneCopy').textContent = t('req.copy'); $('button[type=submit]', form).focus(); });
+  }
 
   /* ---------- start: language, then the intro sequence hands over to the hero ---------- */
   applyLang(pickLang());
   railProgress(); frame();
   var seen = false; try { seen = sessionStorage.getItem('almare-intro') === '1'; sessionStorage.setItem('almare-intro', '1'); } catch (e) {}
-  setTimeout(function () { root.classList.add('ready'); }, reduced ? 0 : seen ? 500 : 1900);
+  setTimeout(function () { root.classList.add('ready'); }, reduced ? 0 : seen ? 60 : 1900);
 })();
