@@ -1,4 +1,4 @@
-/* Almare v2 — cinematic direction. Tokens only (see tokens.css). Hidden/animated states exist only under html.js
+/* Vilmare v2 — cinematic direction. Tokens only (see tokens.css). Hidden/animated states exist only under html.js
    and only when the visitor has not asked for reduced motion. */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:var(--hdr-h);-webkit-text-size-adjust:100%}

@@ -1,8 +1,8 @@
-/* Almare v2 — site layer: language, rendered lists, intro sequence, video hero, animated type, parallax, cursor,
+/* Vilmare v2 — site layer: language, rendered lists, intro sequence, video hero, animated type, parallax, cursor,
    photo rail, lightbox, films, request form. No dependencies. Kit runtime (motion.js) handles reveal / marquee / tilt / grow. */
 (function () {
   'use strict';
-  var A = window.ALMARE, d = document, w = window, root = d.documentElement;
+  var A = window.VILMARE, d = document, w = window, root = d.documentElement;
   var $ = function (s, c) { return (c || d).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   var reduced = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +31,7 @@
   /* ---------- language ---------- */
   function pickLang() {
     var q = /[?&#]lang=(en|es|fr)/.exec(location.search + location.hash), s = null;
-    try { s = localStorage.getItem('almare-lang'); } catch (e) {}
+    try { s = localStorage.getItem('vilmare-lang'); } catch (e) {}
     if (q) return q[1];
     if (s && A.t[s]) return s;
     if (A.defaultLang && A.t[A.defaultLang]) return A.defaultLang;
@@ -40,9 +40,9 @@
   }
   function applyLang(l) {
     lang = l; root.lang = l;
-    try { localStorage.setItem('almare-lang', l); } catch (e) {}
+    try { localStorage.setItem('vilmare-lang', l); } catch (e) {}
     var pgT = d.body.getAttribute('data-title'), pgD = d.body.getAttribute('data-desc');
-    d.title = pgT ? t(pgT) + ' — Almare' : t('meta.title');
+    d.title = pgT ? t(pgT) + ' — Vilmare' : t('meta.title');
     var md = $('meta[name=description]'); if (md) md.setAttribute('content', t(pgD || 'meta.desc'));
     $$('[data-i18n]').forEach(function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
     $$('[data-i18n-attr]').forEach(function (n) {
@@ -312,7 +312,7 @@
   }
 
   /* ---------- booking shortcuts: experience cards tick their interest; phone bar shows between hero and form ---------- */
-  /* on a narrow screen the map opens centred on Almare instead of on the coast */
+  /* on a narrow screen the map opens centred on Vilmare instead of on the coast */
   var mapScroll = $('.map-scroll'), homeDot = $('.m-dot');
   if (mapScroll && homeDot) { var mx = parseFloat(homeDot.getAttribute('cx')) / 1300; mapScroll.scrollLeft = Math.max(0, mx * mapScroll.scrollWidth - mapScroll.clientWidth / 2); }
   var bar = $('#bar'), heroSeen = true, endSeen = false;
@@ -364,7 +364,7 @@
     var wa = $('#doneWa'), mail = $('#doneMail');
     wa.hidden = !c.whatsapp; mail.hidden = !c.email;
     if (c.whatsapp) { wa.href = 'https://wa.me/' + c.whatsapp + '?text=' + enc; wa.target = '_blank'; wa.rel = 'noopener'; }
-    if (c.email) mail.href = 'mailto:' + c.email + '?subject=Almare&body=' + enc;
+    if (c.email) mail.href = 'mailto:' + c.email + '?subject=Vilmare&body=' + enc;
     $('#donePending').hidden = !!(c.whatsapp || c.email);
     done.showModal();
   });
@@ -389,6 +389,6 @@
     else if (pm[1] === 'tours') tick('req.i4');
   }
   railProgress(); frame();
-  var seen = false; try { seen = sessionStorage.getItem('almare-intro') === '1'; sessionStorage.setItem('almare-intro', '1'); } catch (e) {}
+  var seen = false; try { seen = sessionStorage.getItem('vilmare-intro') === '1'; sessionStorage.setItem('vilmare-intro', '1'); } catch (e) {}
   setTimeout(function () { root.classList.add('ready'); }, reduced ? 0 : seen ? 60 : 1900);
 })();
